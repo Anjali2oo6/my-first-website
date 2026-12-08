@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My 5-Month Study Planner</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#182230;--muted:#64748b;--line:#e5eaf1;--navy:#14233b;--green:#16865b;--blue:#2866c7;--purple:#8054bd;--orange:#b76a16}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Arial,Helvetica,sans-serif}
+header{background:linear-gradient(120deg,#14233b,#254c75);color:#fff;padding:30px 18px}
+.wrap{max-width:1100px;margin:auto;padding:0 16px}
+h1{font-size:clamp(25px,4vw,36px);margin:0 0 8px}header p{margin:0;color:#dce7f5}
+main{padding:22px 0 50px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.stat,.panel,.week-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat strong{display:block;font-size:25px}.stat span,.muted{color:var(--muted);font-size:13px}
+.progress{height:10px;background:#e9eef5;border-radius:20px;overflow:hidden;margin-top:10px}.progress>div{height:100%;width:0;background:var(--green);transition:width .2s}
+.layout{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+h2{font-size:20px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}
+.panel{margin-bottom:14px}.schedule-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.schedule-row:last-child{border:0}
+.priority{display:inline-block;font-size:11px;font-weight:bold;padding:3px 8px;border-radius:20px;margin-right:5px}
+.p1{background:#e2f5eb;color:#126a45}.p2{background:#e7efff;color:#2458a5}.p3{background:#f0e9fb;color:#7042a6}.p4{background:#fff0df;color:#98530c}
+select,button{font:inherit;border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#fff;color:var(--ink)}
+button{cursor:pointer}button.primary{background:var(--navy);color:#fff;border-color:var(--navy)}button:hover{opacity:.9}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.week-card{margin-bottom:12px}.week-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.week-head p{margin:4px 0 10px;color:var(--muted);font-size:13px}
+.task{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #f0f2f6}
+.task input{width:17px;height:17px;margin-top:2px;accent-color:var(--green);flex-shrink:0}
+.task label{cursor:pointer}.task input:checked+label{text-decoration:line-through;color:#8491a2}
+.daybox{background:#f8fafc;border:1px solid var(--line);padding:12px;border-radius:10px;margin-top:10px}
+.daybox ul{margin:6px 0 0;padding-left:19px}.daybox li{margin:3px 0}
+.note{background:#fff8e9;border:1px solid #f4dfb7;padding:12px;border-radius:10px;font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.week-head{display:block}}
+
+/* ===== Daily check-in + dancing cat reminder ===== */
+.daily{border-color:#cfe3d8;background:linear-gradient(180deg,#f3fbf6,#fff 60%)}
+.daily .task{padding:7px 0}.daily .task label{flex:1}.daily .hrs{color:var(--muted);font-size:12px;white-space:nowrap}
+#dailyBar{background:#16865b}
+.streak{display:inline-block;font-size:12px;font-weight:bold;background:#fff0df;color:#98530c;padding:3px 9px;border-radius:20px;margin-left:6px}
+.reminder-set{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:10px 0;font-size:13px}
+.reminder-set select{padding:4px 6px}
+.all-done{background:#e2f5eb;color:#126a45;border-radius:10px;padding:8px 10px;font-weight:bold;font-size:13px;margin-top:8px}
+.cat-overlay{position:fixed;inset:0;background:rgba(10,18,32,.7);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}
+.cat-overlay[hidden]{display:none}
+.cat-card{background:#fff;border-radius:22px;max-width:390px;width:100%;padding:18px 20px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.45);animation:catPop .35s cubic-bezier(.2,1.4,.4,1)}
+.cat-stage{position:relative;height:250px;margin:-4px -8px 6px;border-radius:16px;background:radial-gradient(circle at 50% 85%,#ffe9a8,#ffd0f0 55%,#cfe0ff);overflow:hidden}
+.cat-stage svg{height:100%;width:auto;display:block;margin:auto}
+.cat-card h3{font-size:20px;margin:6px 0}.cat-card p{margin:0 0 14px;color:var(--muted)}
+.cat-actions{display:flex;flex-direction:column;gap:8px}
+.cat-actions button{width:100%}
+.note-float{position:absolute;font-size:24px;color:#6a3fb5;animation:noteUp 2.4s ease-in infinite;opacity:0}
+.n1{left:12%;bottom:30%;animation-delay:0s}.n2{right:12%;bottom:35%;animation-delay:.8s}.n3{left:26%;bottom:20%;animation-delay:1.6s}
+.cat-body{transform-origin:100px 245px;animation:catDance .8s ease-in-out infinite}
+.cat-armL{transform-origin:72px 150px;animation:armL .8s ease-in-out infinite}
+.cat-armR{transform-origin:128px 150px;animation:armR .8s ease-in-out infinite}
+.cat-tail{transform-origin:128px 208px;animation:tail .8s ease-in-out infinite}
+.cat-legL{animation:legL .8s ease-in-out infinite}.cat-legR{animation:legR .8s ease-in-out infinite}
+.cat-eyes{transform-origin:100px 98px;animation:blink 3s infinite}
+@keyframes catPop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes catDance{0%,100%{transform:translateY(0) rotate(-6deg)}25%{transform:translateY(-14px) rotate(0)}50%{transform:translateY(0) rotate(6deg)}75%{transform:translateY(-14px) rotate(0)}}
+@keyframes armL{0%,100%{transform:rotate(-40deg)}50%{transform:rotate(25deg)}}
+@keyframes armR{0%,100%{transform:rotate(40deg)}50%{transform:rotate(-25deg)}}
+@keyframes tail{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(22deg)}}
+@keyframes legL{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes legR{0%,100%{transform:translateY(-8px)}50%{transform:translateY(0)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes noteUp{0%{transform:translateY(0) rotate(0);opacity:0}20%{opacity:1}100%{transform:translateY(-110px) rotate(25deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.cat-body,.cat-armL,.cat-armR,.cat-tail,.cat-legL,.cat-legR,.note-float,.cat-card{animation-duration:2.4s}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>My 5-Month Study Planner</h1>
+<p>150-day roadmap · 7 study hours per day · Software Engineering + AI + Mobile Development</p>
+</div></header>
+<main class="wrap">
+<section class="stats">
+ <div class="stat"><strong id="doneCount">0</strong><span>Topics completed</span></div>
+ <div class="stat"><strong id="totalCount">0</strong><span>Total roadmap topics</span></div>
+ <div class="stat"><strong id="percent">0%</strong><span>Overall progress</span><div class="progress"><div id="bar"></div></div></div>
+</section>
+<div class="layout">
+<aside>
+ <section class="panel daily" id="dailyPanel">
+  <h2>📅 Today's study check-in<span class="streak" id="streak" hidden></span></h2>
+  <p class="muted" id="dailyDate"></p>
+  <div id="dailyList"></div>
+  <div class="progress"><div id="dailyBar"></div></div>
+  <p class="muted" id="dailySummary"></p>
+  <div class="reminder-set">
+   <label><input type="checkbox" id="remindOn"> Cat reminders</label>
+   <label>repeat every <select id="remindMins" aria-label="Reminder interval in minutes"><option value="15">15</option><option value="30">30</option><option value="60">60</option><option value="120">120</option></select> min</label>
+  </div>
+  <div class="controls"><button id="previewCat">Preview cat 🐈‍⬛</button><button id="notifyBtn">Enable desktop alerts</button></div>
+  <p class="muted">Tick each block when you finish it. The checklist resets every day. If it isn't complete, the dancing cat will remind you.</p>
+ </section>
+ <section class="panel">
+  <h2>Daily 7-hour timetable</h2>
+  <div class="schedule-row"><span><b>1. Java / DSA concepts</b><br><small class="muted">Learn one concept</small></span><b>2 hrs</b></div>
+  <div class="schedule-row"><span><b>2. DSA practice</b><br><small class="muted">Solve + review problems</small></span><b>1 hr</b></div>
+  <div class="schedule-row"><span><b>3. Development</b><br><small class="muted">Web / backend / project</small></span><b>1 hr</b></div>
+  <div class="schedule-row"><span><b>4. CS fundamentals</b><br><small class="muted">DBMS / OS / Networks</small></span><b>1 hr</b></div>
+  <div class="schedule-row"><span><b>5. AI learning</b><br><small class="muted">Python / ML / LLM / RAG</small></span><b>1 hr</b></div>
+  <div class="schedule-row"><span><b>6. Mobile / certification</b><br><small class="muted">Dart / Flutter / course</small></span><b>1 hr</b></div>
+  <p class="muted">Total: 7 focused hours. On early weeks, use the AI/mobile blocks for Java, Python and JavaScript foundations. Adjust blocks to match the week's focus.</p>
+ </section>
+ <section class="panel">
+  <h2>Priority order</h2>
+  <p><span class="priority p1">P1 · HIGHEST</span> Java, DSA, problem-solving, interview coding.</p>
+  <p><span class="priority p2">P2 · HIGH</span> CS fundamentals, full-stack, databases, Git.</p>
+  <p><span class="priority p3">P3 · IMPORTANT</span> Python, ML, DL, LLM, embeddings, vector DB, RAG.</p>
+  <p><span class="priority p4">P4 · ADD-ON</span> Dart, Flutter, cloud, certificates.</p>
+ </section>
+ <section class="panel">
+  <h2>Weekly study rhythm</h2>
+  <ul>
+   <li>Mon–Thu: learn concepts + practice.</li>
+   <li>Fri: apply concepts in a mini task/project.</li>
+   <li>Sat: timed test + revise mistakes.</li>
+   <li>Sun: revision, backlog and weekly review (keep it lighter if tired).</li>
+  </ul>
+ </section>
+ <section class="panel">
+  <h2>Tracker controls</h2>
+  <div class="controls">
+   <button class="primary" id="resetBtn">Reset all ticks</button>
+   <button id="exportBtn">Export progress</button>
+  </div>
+  <p class="muted">Ticks are saved in this browser using localStorage. Export a backup before clearing browser data or changing devices.</p>
+ </section>
+</aside>
+<section>
+ <div class="controls">
+  <select id="priorityFilter" aria-label="Filter by priority">
+   <option value="all">All priorities</option><option value="P1">P1 – Highest</option><option value="P2">P2 – High</option><option value="P3">P3 – AI specialization</option><option value="P4">P4 – Additional</option>
+  </select>
+  <select id="monthFilter" aria-label="Filter by month">
+   <option value="all">All 5 months</option><option value="1">Month 1</option><option value="2">Month 2</option><option value="3">Month 3</option><option value="4">Month 4</option><option value="5">Month 5</option>
+  </select>
+ </div>
+ <div id="weeks"></div>
+ <div class="note"><b>Realistic expectation:</b> In five months, aim to build strong foundations, solve and revise DSA problems, finish 2–3 substantial projects and start applying for internships. This roadmap introduces AI/RAG and Flutter; it does not make you an expert in every field in 150 days. Apply to internships before you finish the entire roadmap.</div>
+</section>
+</div>
+</main>
+
+<div class="cat-overlay" id="catOverlay" hidden>
+ <div class="cat-card" role="dialog" aria-modal="true" aria-labelledby="catTitle" aria-describedby="catMsg">
+  <div class="cat-stage">
+   <span class="note-float n1">♪</span><span class="note-float n2">♫</span><span class="note-float n3">♪</span>
+   <svg viewBox="0 0 200 260" aria-hidden="true">
+    <g class="cat-body">
+     <path class="cat-tail" d="M128 210 C168 218 178 182 160 148" stroke="#111" stroke-width="12" fill="none" stroke-linecap="round"/>
+     <rect class="cat-legL" x="76" y="215" width="22" height="30" rx="11" fill="#111"/>
+     <rect class="cat-legR" x="102" y="215" width="22" height="30" rx="11" fill="#111"/>
+     <ellipse cx="100" cy="175" rx="38" ry="50" fill="#111"/>
+     <path class="cat-armL" d="M72 152 Q46 150 38 118" stroke="#111" stroke-width="14" fill="none" stroke-linecap="round"/>
+     <path class="cat-armR" d="M128 152 Q154 150 162 118" stroke="#111" stroke-width="14" fill="none" stroke-linecap="round"/>
+     <circle cx="100" cy="100" r="38" fill="#111"/>
+     <polygon points="66,82 70,40 98,64" fill="#111"/><polygon points="134,82 130,40 102,64" fill="#111"/>
+     <polygon points="73,74 75,52 90,65" fill="#5b3a4a"/><polygon points="127,74 125,52 110,65" fill="#5b3a4a"/>
+     <g class="cat-eyes">
+      <ellipse cx="86" cy="98" rx="8" ry="9" fill="#ffd23f"/><ellipse cx="114" cy="98" rx="8" ry="9" fill="#ffd23f"/>
+      <ellipse cx="86" cy="98" rx="2.5" ry="7" fill="#111"/><ellipse cx="114" cy="98" rx="2.5" ry="7" fill="#111"/>
+     </g>
+     <polygon points="96,110 104,110 100,115" fill="#ff8fa3"/>
+     <path d="M100 115 Q94 124 88 119 M100 115 Q106 124 112 119" stroke="#9aa5b4" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+     <path d="M70 112 L40 105 M70 119 L40 123 M130 112 L160 105 M130 119 L160 123" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+    </g>
+   </svg>
+  </div>
+  <h3 id="catTitle">Meow! Time to study 🐾</h3>
+  <p id="catMsg"></p>
+  <div class="cat-actions">
+   <button class="primary" id="catGo">I'll study now</button>
+   <button id="catSnooze">Remind me in 15 min</button>
+   <button id="catClose">Dismiss</button>
+  </div>
+ </div>
+</div>
+<footer>Made for your personal learning journey · Edit the topics or schedule in this HTML file whenever needed.</footer>
+<script>
+const weeks = [
+{m:1,p:"P1",t:"Java foundations",f:"Java basics and programming confidence",a:["Install JDK and IDE; understand source code, compile and run","Variables, primitive data types, operators and type casting","Input/output, if/else, switch and boolean logic","for, while, do-while loops; nested loops and patterns","Methods, parameters, return values and method overloading","Arrays: traversal, max/min, sum, reverse and frequency","Strings: methods, comparison, palindrome and anagram basics","Weekly revision: write 15–20 small Java programs without copying"]},
+{m:1,p:"P1",t:"Java problem-solving",f:"Build comfort with common programming patterns",a:["2D arrays and matrix traversal","StringBuilder, character arrays and common string operations","Basic searching: linear search and binary search idea","Basic sorting: bubble, selection and insertion sort","Methods, scope, recursion introduction and dry runs","Debugging, tracing code and edge cases","Solve beginner problems on arrays, strings and loops","Weekly test: 10 beginner problems + error log"]},
+{m:1,p:"P1",t:"OOP and Java collections",f:"Object-oriented programming and reusable code",a:["Classes, objects, constructors and this keyword","Encapsulation, getters, setters and access modifiers","Inheritance, super and method overriding","Polymorphism, overloading and dynamic dispatch","Abstraction, interfaces and abstract classes","Exceptions, try/catch/finally and custom exceptions","ArrayList, LinkedList, HashSet and HashMap basics","Build a small Library or Student Record console application"]},
+{m:1,p:"P1",t:"Python + Git foundations",f:"Prepare Python for AI and learn developer workflow",a:["Python syntax, variables, types, input/output and operators","Conditions, loops, functions and scope in Python","Lists, tuples, sets, dictionaries and comprehensions","Python strings, files, exceptions and modules","Python OOP: classes, objects, inheritance and methods","Git basics: init, add, commit, status, push and pull","GitHub repositories, README and branching basics","Weekly review: Java + Python quiz and upload code to GitHub"]},
+{m:2,p:"P1",t:"Big O, arrays and strings",f:"Start structured DSA practice",a:["Time complexity: O(1), O(log n), O(n), O(n log n), O(n²)","Space complexity, auxiliary space and trade-offs","Array traversal, prefix sums and frequency counting","Two-dimensional arrays and matrix problems","String traversal, character counts and palindrome problems","Solve array/string easy problems; explain brute force first","Revise mistakes and solve a timed mixed set","Target: 20–25 well-understood DSA problems cumulatively"]},
+{m:2,p:"P1",t:"Hashing and two pointers",f:"Learn high-value interview patterns",a:["HashMap and HashSet operations and complexity","Frequency maps, duplicates and pair-sum problems","Two pointers: opposite ends and same direction","Sorted array pair/triplet problems","Sliding window: fixed-size windows","Sliding window: variable-size windows","Practice mixed hashing, two-pointer and window problems","Weekly timed practice and revise all incorrect solutions"]},
+{m:2,p:"P1",t:"Sorting, binary search and recursion",f:"Strengthen algorithmic thinking",a:["Selection, insertion, bubble sort review and complexity","Merge sort and quicksort concepts","Binary search on sorted arrays","Lower bound, upper bound and search in answer basics","Recursion: base case, recursive call and call stack","Backtracking: subsets, permutations and combinations","Practice sorting, binary search and recursion problems","Weekly assessment: explain complexity and edge cases"]},
+{m:2,p:"P1",t:"Linked lists, stacks and queues",f:"Core linear data structures",a:["Singly linked list: nodes, traversal and insertion","Deletion, reversal and middle of linked list","Fast and slow pointers; cycle detection","Stack operations and common applications","Queue, circular queue and deque concepts","Monotonic stack introduction and bracket problems","Solve linked list, stack and queue problems","Revise all DSA patterns from Month 2"]},
+{m:3,p:"P1",t:"Trees, BST and heaps",f:"Move into non-linear data structures",a:["Tree terminology, recursion on trees","Preorder, inorder, postorder and level-order traversal","Height, depth, diameter and balanced tree concepts","Binary Search Tree: search, insert and delete concepts","Heap, priority queue and top-K problems","Tree path and lowest common ancestor basics","Practice tree, BST and heap questions","Timed test + revise weak patterns"]},
+{m:3,p:"P1",t:"Graphs, greedy and dynamic programming",f:"Advanced interview foundations",a:["Graph representation: adjacency list and matrix","BFS and DFS traversal","Connected components, cycle detection and shortest path concepts","Greedy strategy and interval scheduling examples","DP mindset: states, transitions and base cases","Memoization vs tabulation; Fibonacci and climbing stairs","Knapsack / grid DP introduction; do not rush hard problems","Weekly mixed test: trees, graphs, greedy and DP"]},
+{m:3,p:"P1",t:"DSA revision + interview practice",f:"Consolidate problem-solving",a:["Revise arrays, strings, hashing and two pointers","Revise sorting, binary search and recursion","Revise linked lists, stacks and queues","Revise trees, BST and heaps","Revise graphs, BFS, DFS and greedy","Revise basic DP; attempt selected medium problems","Take a timed coding mock and explain solutions aloud","Create a DSA error notebook and revisit unsolved questions"]},
+{m:3,p:"P2",t:"DBMS and SQL",f:"Essential computer science interview subject",a:["Database concepts, relational model, tables and keys","Primary key, foreign key, constraints and relationships","SELECT, WHERE, ORDER BY, GROUP BY and HAVING","Joins: inner, left, right and self join","Subqueries, aggregate functions and views","Normalization: 1NF, 2NF, 3NF; functional dependency basics","Indexes, transactions, ACID and isolation basics","Practice SQL queries and explain query results"]},
+{m:3,p:"P2",t:"Operating systems and networking",f:"Core CS interview foundations",a:["Process vs thread, process states and context switching","CPU scheduling: FCFS, SJF, Round Robin and priority","Concurrency, race conditions, mutex and semaphore basics","Deadlocks: conditions, prevention and avoidance","Memory management, paging, virtual memory and segmentation","Networking: OSI and TCP/IP models","HTTP/HTTPS, DNS, TCP vs UDP, IP and ports","Revise DBMS + OS + networking with short interview answers"]},
+{m:4,p:"P2",t:"JavaScript and web foundations",f:"Build on existing HTML/CSS/JS knowledge",a:["HTML semantic elements, forms and accessibility revision","CSS box model, Flexbox, Grid and responsive design revision","JavaScript let/const, types, operators and functions","Arrays, objects, destructuring, spread and array methods","DOM selection, events, forms and validation","Promises, async/await, fetch API and error handling","JSON, localStorage, modules and browser dev tools","Build a responsive vanilla JavaScript mini app"]},
+{m:4,p:"P2",t:"React fundamentals",f:"Start frontend application development",a:["React setup, JSX, components and project structure","Props, reusable components and rendering lists","State with useState and event handling","Forms, controlled inputs and validation","useEffect, API fetching and loading/error states","React Router and multi-page navigation","Component composition and basic performance concepts","Build a React dashboard and push it to GitHub"]},
+{m:4,p:"P2",t:"Backend, APIs and databases",f:"Learn how frontend connects to server and data",a:["Node.js basics, npm and package.json","Express server, routes, request and response","REST API design, HTTP methods and status codes","Middleware, validation and error handling","PostgreSQL: tables, relationships and CRUD","Connect Express to PostgreSQL; parameterized queries","Authentication basics, password hashing and authorization","Test APIs with Postman and write API documentation"]},
+{m:4,p:"P2",t:"Full-stack project and engineering tools",f:"Build one complete deployable application",a:["Plan features, user roles, data model and wireframes","Build React frontend pages and reusable components","Build backend endpoints and database schema","Connect frontend to backend and handle errors","Add authentication, validation and permissions","Testing basics, debugging, Git branches and code review","Deploy frontend/backend/database; configure environment variables safely","Write README, screenshots, architecture diagram and demo"]},
+{m:5,p:"P3",t:"Python data tools and machine learning",f:"Begin AI specialization after Python basics",a:["NumPy arrays, shapes, indexing and vectorized operations","Pandas DataFrames, filtering, grouping and missing values","Matplotlib charts and exploratory data analysis","Math: vectors, matrices, mean, variance and probability basics","ML concepts: features, labels, training and test sets","Regression and classification with scikit-learn","Decision trees, random forests and k-means overview","Evaluation: accuracy, precision, recall, F1, overfitting and cross-validation"]},
+{m:5,p:"P3",t:"Deep learning, transformers and LLMs",f:"Understand modern generative AI foundations",a:["Neural networks, neurons, layers and activation functions","Loss functions, gradient descent and backpropagation concepts","PyTorch tensors, datasets, model and training loop basics","NLP basics, tokens, tokenization and embeddings","Transformer architecture and attention at a conceptual level","LLMs: context window, inference, temperature and hallucinations","Prompt design, system/user messages and calling an LLM API","Build a small LLM-powered application with safe API-key handling"]},
+{m:5,p:"P3",t:"Embeddings, vector databases and RAG",f:"Build a grounded document question-answering system",a:["Text embeddings and semantic similarity","Cosine similarity, nearest-neighbor search and vector indexing","Vector database concepts: collections, metadata and filtering","Try Chroma or FAISS for storing and retrieving embeddings","RAG pipeline: load, clean, chunk and embed documents","Retrieve relevant chunks, construct context and generate answers","RAG evaluation, citations, hallucination checks and failure cases","Build an AI PDF study assistant and document its architecture"]},
+{m:5,p:"P4",t:"Dart, Flutter, cloud and career readiness",f:"Mobile foundations + internship preparation",a:["Dart: variables, types, functions, collections and null safety","Dart OOP, async/await, Future and Stream basics","Flutter setup, widgets, widget tree and layouts","Stateless/Stateful widgets, navigation, forms and state basics","Flutter REST API integration and Firebase overview","Cloud basics: compute, storage, networking; Docker and CI/CD concepts","Resume, LinkedIn, GitHub portfolio, project explanations and mock interviews","Apply to internships; revise DSA, CS fundamentals and project questions"]}
+];
+
+const storageKey = "my5MonthStudyPlanner_v1";
+let completed = JSON.parse(localStorage.getItem(storageKey) || "{}");
+const weeksEl = document.getElementById("weeks");
+const priorityFilter = document.getElementById("priorityFilter");
+const monthFilter = document.getElementById("monthFilter");
+
+function allIds(){let ids=[];weeks.forEach((w,i)=>w.a.forEach((_,j)=>ids.push(i+"-"+j)));return ids;}
+function updateProgress(){
+ const ids=allIds(), done=ids.filter(id=>completed[id]).length, pct=Math.round(done/ids.length*100);
+ document.getElementById("doneCount").textContent=done;
+ document.getElementById("totalCount").textContent=ids.length;
+ document.getElementById("percent").textContent=pct+"%";
+ document.getElementById("bar").style.width=pct+"%";
+}
+function render(){
+ weeksEl.innerHTML="";
+ weeks.forEach((w,i)=>{
+  if(priorityFilter.value!=="all" && w.p!==priorityFilter.value)return;
+  if(monthFilter.value!=="all" && String(w.m)!==monthFilter.value)return;
+  const card=document.createElement("article");card.className="week-card";
+  const count=w.a.filter((_,j)=>completed[i+"-"+j]).length;
+  const head=document.createElement("div");head.className="week-head";
+  const left=document.createElement("div");
+  const title=document.createElement("h3");title.textContent="Month "+w.m+" · Week "+(i+1)+": "+w.t;
+  const desc=document.createElement("p");desc.textContent=w.f;
+  const badge=document.createElement("span");badge.className="priority "+w.p.toLowerCase();badge.textContent=w.p+" priority";
+  left.append(badge,title,desc);
+  const right=document.createElement("b");right.textContent=count+"/"+w.a.length;
+  head.append(left,right);card.append(head);
+  w.a.forEach((topic,j)=>{
+   const row=document.createElement("div");row.className="task";
+   const input=document.createElement("input");input.type="checkbox";input.id="task-"+i+"-"+j;input.checked=!!completed[i+"-"+j];
+   input.addEventListener("change",()=>{completed[i+"-"+j]=input.checked;localStorage.setItem(storageKey,JSON.stringify(completed));updateProgress();render();});
+   const label=document.createElement("label");label.htmlFor=input.id;label.textContent="Topic "+(j+1)+": "+topic;
+   row.append(input,label);card.append(row);
+  });
+  const note=document.createElement("div");note.className="daybox";
+  note.innerHTML="<b>Daily 7-hour rule</b><ul><li>2h: Java/DSA concepts and dry runs</li><li>1h: solve problems and review mistakes</li><li>1h: current development topic or project</li><li>1h: CS fundamentals</li><li>1h: AI/Python topic (or foundations in early weeks)</li><li>1h: Flutter/certification (or use for P1/P2 in early weeks)</li></ul>";
+  card.append(note);weeksEl.append(card);
+ });
+}
+priorityFilter.addEventListener("change",render);
+monthFilter.addEventListener("change",render);
+document.getElementById("resetBtn").addEventListener("click",()=>{
+ if(confirm("Reset every completed tick? This cannot be undone unless you exported your progress.")){
+  completed={};localStorage.removeItem(storageKey);render();updateProgress();
+ }
+});
+document.getElementById("exportBtn").addEventListener("click",()=>{
+ const blob=new Blob([JSON.stringify({completed,exportedAt:new Date().toISOString()},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="study-progress-backup.json";a.click();URL.revokeObjectURL(url);
+});
+render();updateProgress();
+
+/* ===== Daily check-in + dancing cat reminder ===== */
+const dailyKey="my5MonthStudyPlanner_daily_v1", settingsKey="my5MonthStudyPlanner_settings_v1";
+const blocks=[
+ {id:"dsa-concepts",n:"Java / DSA concepts",h:2},
+ {id:"dsa-practice",n:"DSA practice",h:1},
+ {id:"development",n:"Development",h:1},
+ {id:"cs-fundamentals",n:"CS fundamentals",h:1},
+ {id:"ai-learning",n:"AI learning",h:1},
+ {id:"mobile-cert",n:"Mobile / certification",h:1}
+];
+const TOTAL_HRS=blocks.reduce((a,b)=>a+b.h,0);
+function readJSON(k,fallback){try{const v=JSON.parse(localStorage.getItem(k));return v&&typeof v==="object"?v:fallback;}catch(e){return fallback;}}
+function writeJSON(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+let daily=readJSON(dailyKey,{});
+let settings=Object.assign({on:true,mins:30},readJSON(settingsKey,{}));
+function dayKey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+let currentDay=dayKey();
+function leftBlocks(key){const d=daily[key||currentDay]||{};return blocks.filter(b=>!d[b.id]);}
+function isDayComplete(key){return leftBlocks(key).length===0;}
+function streakCount(){
+ let n=0,d=new Date();
+ if(!isDayComplete(dayKey(d)))d.setDate(d.getDate()-1);
+ while(isDayComplete(dayKey(d))){n++;d.setDate(d.getDate()-1);if(n>3650)break;}
+ return n;
+}
+function renderDaily(){
+ currentDay=dayKey();
+ document.getElementById("dailyDate").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ const list=document.getElementById("dailyList");list.innerHTML="";
+ const d=daily[currentDay]||{};
+ blocks.forEach(b=>{
+  const row=document.createElement("div");row.className="task";
+  const cb=document.createElement("input");cb.type="checkbox";cb.id="daily-"+b.id;cb.checked=!!d[b.id];
+  cb.addEventListener("change",()=>{
+   daily[currentDay]=daily[currentDay]||{};
+   if(cb.checked)daily[currentDay][b.id]=true;else delete daily[currentDay][b.id];
+   writeJSON(dailyKey,daily);renderDaily();
+   if(isDayComplete())hideCat();
+  });
+  const lab=document.createElement("label");lab.htmlFor=cb.id;lab.textContent=b.n;
+  const hrs=document.createElement("span");hrs.className="hrs";hrs.textContent=b.h+(b.h>1?" hrs":" hr");
+  row.append(cb,lab,hrs);list.append(row);
+ });
+ const left=leftBlocks(),doneHrs=blocks.filter(b=>d[b.id]).reduce((a,b)=>a+b.h,0);
+ document.getElementById("dailyBar").style.width=Math.round(doneHrs/TOTAL_HRS*100)+"%";
+ const sum=document.getElementById("dailySummary");
+ sum.innerHTML="";
+ if(left.length===0){const ok=document.createElement("div");ok.className="all-done";ok.textContent="🎉 All 7 hours done today. The cat is proud of you!";sum.append(ok);}
+ else sum.textContent=doneHrs+" of "+TOTAL_HRS+" hours done · "+left.length+" block"+(left.length>1?"s":"")+" left";
+ const st=document.getElementById("streak"),n=streakCount();
+ st.hidden=n===0;st.textContent="🔥 "+n+"-day streak";
+}
+
+const overlay=document.getElementById("catOverlay");
+let nextRemindAt=Date.now()+1500;
+function catIsOpen(){return !overlay.hidden;}
+function showCat(force){
+ const left=leftBlocks();
+ if(!force&&left.length===0)return;
+ const hrsLeft=left.reduce((a,b)=>a+b.h,0);
+ document.getElementById("catMsg").textContent=left.length
+  ? "Your daily study plan isn't finished yet: "+left.length+" block"+(left.length>1?"s":"")+" ("+hrsLeft+" hr"+(hrsLeft>1?"s":"")+") still left today. Next up: "+left[0].n+"."
+  : "You've finished today's plan already. This is just a preview of the reminder!";
+ overlay.hidden=false;
+ document.getElementById("catGo").focus();
+ if(document.hidden&&"Notification" in window&&Notification.permission==="granted"){
+  try{new Notification("🐈‍⬛ Meow! Study time",{body:left.length+" study block(s) left today."});}catch(e){}
+ }
+}
+function hideCat(){overlay.hidden=true;}
+function scheduleNext(mins){nextRemindAt=Date.now()+mins*60000;}
+document.getElementById("catGo").addEventListener("click",()=>{
+ hideCat();scheduleNext(settings.mins);
+ document.getElementById("dailyPanel").scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.getElementById("catSnooze").addEventListener("click",()=>{hideCat();scheduleNext(15);});
+document.getElementById("catClose").addEventListener("click",()=>{hideCat();scheduleNext(settings.mins);});
+overlay.addEventListener("click",e=>{if(e.target===overlay){hideCat();scheduleNext(settings.mins);}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&catIsOpen()){hideCat();scheduleNext(settings.mins);}});
+document.getElementById("previewCat").addEventListener("click",()=>showCat(true));
+
+const remindOn=document.getElementById("remindOn"),remindMins=document.getElementById("remindMins");
+remindOn.checked=settings.on;remindMins.value=String(settings.mins);
+if(remindMins.value!==String(settings.mins)){remindMins.value="30";settings.mins=30;}
+remindOn.addEventListener("change",()=>{settings.on=remindOn.checked;writeJSON(settingsKey,settings);if(settings.on)scheduleNext(0);});
+remindMins.addEventListener("change",()=>{settings.mins=parseInt(remindMins.value,10)||30;writeJSON(settingsKey,settings);scheduleNext(settings.mins);});
+
+const notifyBtn=document.getElementById("notifyBtn");
+function syncNotifyBtn(){
+ if(!("Notification" in window)){notifyBtn.hidden=true;return;}
+ if(Notification.permission==="granted"){notifyBtn.textContent="Desktop alerts on ✓";notifyBtn.disabled=true;}
+ else if(Notification.permission==="denied"){notifyBtn.textContent="Alerts blocked in browser";notifyBtn.disabled=true;}
+}
+notifyBtn.addEventListener("click",()=>{try{Notification.requestPermission().then(syncNotifyBtn);}catch(e){}});
+syncNotifyBtn();
+
+setInterval(()=>{
+ if(dayKey()!==currentDay){renderDaily();scheduleNext(0);}
+ if(settings.on&&!catIsOpen()&&!isDayComplete()&&Date.now()>=nextRemindAt){showCat(false);scheduleNext(settings.mins);}
+},15000);
+renderDaily();
+if(settings.on)setTimeout(()=>{if(!isDayComplete()&&!catIsOpen()){showCat(false);scheduleNext(settings.mins);}},1200);
+</script>
+</body>
+</html>
